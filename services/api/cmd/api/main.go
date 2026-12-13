@@ -1,64 +1,85 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 	"time"
-)
 
-type Gateway struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Region   string `json:"region"`
-	Endpoint string `json:"endpoint"`
-	Status   string `json:"status"`
-}
+	"github.com/example/openvpn-community/services/api/internal/database"
+	"github.com/example/openvpn-community/services/api/internal/gateway"
+)
 
 type response struct {
 	Data any `json:"data"`
 }
 
 func main() {
-	mux := http.NewServeMux()
+	ctx := context.Background()
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		log.Fatal("DATABASE_URL is required")
+	}
 
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]string{
-			"status": "ok",
-			"service": "openvpn-community-api",
-			"mode": "local-development",
-		})
-	})
+	pool, err := database.Open(ctx, databaseURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer pool.Close()
 
-	// This is intentionally a demo record. No actual VPN gateway exists yet.
-	mux.HandleFunc("GET /api/v1/gateways", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, response{Data: []Gateway{{
-			ID:       "demo-ireland-1",
-			Name:     "Local demo gateway",
-			Region:   "Ireland (demo)",
-			Endpoint: "not-configured",
-			Status:   "demo",
-		}}})
-	})
+	if err := database.RunMigrations(ctx, pool); err != nil {
+		log.Fatal(err)
+	}
 
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not_found"})
-	})
+	gatewayService := gateway.NewService(gateway.NewPostgresRepository(pool))
+	server := newServer(gatewayService)
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
-	server := &http.Server{
+	httpServer := &http.Server{
 		Addr:              ":" + port,
-		Handler:           securityHeaders(mux),
+		Handler:           securityHeaders(server),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
 	log.Printf("API listening on :%s (local development only)", port)
-	log.Fatal(server.ListenAndServe())
+	log.Fatal(httpServer.ListenAndServe())
+}
+
+type gatewayLister interface {
+	List(ctx context.Context) ([]gateway.Gateway, error)
+}
+
+func newServer(gateways gatewayLister) *http.ServeMux {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{
+			"status":  "ok",
+			"service": "openvpn-community-api",
+			"mode":    "local-development",
+		})
+	})
+
+	mux.HandleFunc("GET /api/v1/gateways", func(w http.ResponseWriter, r *http.Request) {
+		data, err := gateways.List(r.Context())
+		if err != nil {
+			log.Printf("list gateways: %v", err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "gateway_list_failed"})
+			return
+		}
+		writeJSON(w, http.StatusOK, response{Data: data})
+	})
+
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not_found"})
+	})
+	return mux
 }
 
 func securityHeaders(next http.Handler) http.Handler {

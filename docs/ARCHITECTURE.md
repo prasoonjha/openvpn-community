@@ -18,8 +18,9 @@ gateway public key, endpoint, assigned tunnel address and DNS settings—not cli
 ## Local scaffold
 
 The current Compose setup is for application development only. The listed gateway is
-synthetic. PostgreSQL is started but the initial API currently serves demo data so the
-repository can be run before database-backed features are implemented.
+synthetic. PostgreSQL stores gateway metadata, while the API migration runner owns the
+schema and seed data. The API remains on the control-plane side and does not configure
+tunnels or privileged host networking.
 
 ## Production prerequisites
 

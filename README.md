@@ -53,7 +53,8 @@ AGENTS.md                  Instructions for Codex
 
 - Local Docker Compose development environment
 - Go API health endpoint
-- Gateway listing endpoint with a clearly labelled demo gateway
+- PostgreSQL-backed gateway listing endpoint with a clearly labelled demo gateway
+- Embedded, idempotent SQL migrations run by the API at startup
 - React dashboard that calls the API
 - PostgreSQL service ready for the next implementation milestone
 
@@ -70,11 +71,25 @@ Do not expose this starter to the public internet. Before adding real VPN functi
 implement authentication, authorization, gateway-agent authentication, audit-safe
 operational telemetry, abuse controls, IPv4/IPv6 leak protection, and security tests.
 
+## Milestone 1 implementation
+
+- The Go API uses `pgx` and `DATABASE_URL` to connect to PostgreSQL.
+- Embedded SQL migrations run transactionally and idempotently at API startup.
+- Gateway data is accessed through a repository interface and service layer.
+- `GET /api/v1/gateways` reads database-backed gateway records.
+- Unit tests cover health, gateway HTTP responses, service behavior and error propagation.
+- The optional PostgreSQL integration test is enabled with `TEST_DATABASE_URL`.
+
 ## Useful development commands
 
 ```bash
 # API tests
 cd services/api && go test ./...
+
+# PostgreSQL integration test (start Compose first)
+docker compose up -d db
+TEST_DATABASE_URL='postgres://vpn:local-only-change-me@localhost:5432/vpn_dev?sslmode=disable' \
+  bash -c 'cd services/api && go test ./...'
 
 # Frontend development outside Docker
 cd apps/web && npm install && npm run dev
@@ -86,9 +101,8 @@ docker compose logs -f api
 
 ## Next milestones
 
-1. Add database migrations and repository layer.
-2. Add account authentication and device ownership checks.
-3. Build a gateway agent with a narrow, authenticated command interface.
-4. Implement WireGuard peer lifecycle on a dedicated Linux gateway.
-5. Add integration tests for routing, DNS leaks, IPv6 behaviour and revocation.
-6. Only then run a small, invitation-only beta.
+1. Add account authentication and device ownership checks.
+2. Build a gateway agent with a narrow, authenticated command interface.
+3. Implement WireGuard peer lifecycle on a dedicated Linux gateway.
+4. Add integration tests for routing, DNS leaks, IPv6 behaviour and revocation.
+5. Only then run a small, invitation-only beta.
