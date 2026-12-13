@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root { font-family: 'DM Sans', sans-serif; color: #e8edf5; background: #0b1220; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 50% -20%, #1c3650 0, #0b1220 55%); }
+.shell { max-width: 1000px; margin: 0 auto; padding: 28px 28px 24px; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 30px; border-bottom: 1px solid #263449; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 700; letter-spacing: -.3px; }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #07131d; background: #7ce0bb; font-size: 21px; font-weight: 700; }
+.status, .demo-pill, .count { border: 1px solid #34465b; border-radius: 999px; padding: 6px 11px; color: #aab8ca; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; }
+.status.online { color: #7ce0bb; border-color: #28664f; }
+.status.offline { color: #ff9a9a; border-color: #743b43; }
+.hero { padding: 76px 0 55px; max-width: 700px; }
+.eyebrow { color: #7ce0bb; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+h1, h2 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.045em; }
+h1 { margin: 18px 0; font-size: clamp(42px, 7vw, 68px); line-height: 1.04; }
+h1 span { color: #7ce0bb; }
+.intro { max-width: 580px; color: #aab8ca; font-size: 17px; line-height: 1.7; }
+.notice { display: flex; flex-direction: column; gap: 5px; margin-top: 28px; padding: 15px 18px; border: 1px solid #526348; border-radius: 12px; background: #17241f; color: #b9c9c0; font-size: 13px; }
+.notice strong { color: #a6edcf; }
+.panel { padding: 25px; border: 1px solid #29394e; border-radius: 17px; background: #111c2c; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.section-heading .eyebrow { margin: 0 0 6px; }
+h2 { margin: 0; font-size: 24px; }
+.gateway { display: flex; align-items: center; gap: 14px; padding: 17px 0; border-top: 1px solid #29394e; }
+.location-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #1d3440; color: #7ce0bb; font-size: 25px; }
+.gateway-info { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.gateway-info span, .muted { color: #92a2b7; font-size: 13px; }
+.demo-pill { color: #e7c77f; border-color: #665632; }
+.error { color: #ff9a9a; }
+footer { display: flex; justify-content: space-between; gap: 15px; padding: 24px 2px; color: #718198; font-size: 12px; }
+@media (max-width: 600px) { .shell { padding: 18px; } .hero { padding: 55px 0 38px; } .panel { padding: 18px; } footer { flex-direction: column; } }
