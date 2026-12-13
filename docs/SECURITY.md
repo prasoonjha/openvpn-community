@@ -8,7 +8,8 @@
 - [ ] Database and admin interfaces are not internet-accessible.
 - [ ] SSH access is key-only and restricted.
 - [ ] IPv4 routing and NAT tested.
-- [ ] IPv6 is tunnelled or explicitly blocked without leaks.
+- [ ] IPv6 tunnel or client-side block implemented and tested; the current milestone
+  does not claim tested IPv6 protection.
 - [ ] DNS leak tests pass on supported clients.
 - [ ] Peer revocation is tested and takes effect promptly.
 - [ ] Rate limits, device limits and abuse response are in place.

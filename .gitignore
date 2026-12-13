@@ -4,3 +4,6 @@ node_modules/
 dist/
 coverage/
 *.log
+/deploy/wireguard/clients/
+*.private.key
+*.conf

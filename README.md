@@ -45,6 +45,7 @@ docker compose down -v
 apps/web/                 React + Vite dashboard
 services/api/              Go HTTP API
 deploy/                    Docker Compose and database initialization
+deploy/wireguard/          Ubuntu gateway scripts and tests
 docs/                      Architecture and security notes
 AGENTS.md                  Instructions for Codex
 ```
@@ -57,13 +58,13 @@ AGENTS.md                  Instructions for Codex
 - Embedded, idempotent SQL migrations run by the API at startup
 - React dashboard that calls the API
 - PostgreSQL service ready for the next implementation milestone
+- Ubuntu WireGuard gateway scripts for installation and local peer management
 
 ## What is deliberately not implemented
 
-- User registration/login
-- Device/key provisioning
-- WireGuard peer creation
-- VPN routing, NAT, DNS or firewall rules
+- User registration/login and account/device provisioning through the public API
+- Public HTTP peer management
+- Public API control of routing, NAT, DNS or firewall rules
 - Bandwidth accounting or quota enforcement
 - Public deployment
 
@@ -97,7 +98,21 @@ cd apps/web && npm install && npm run dev
 # Inspect running services
 docker compose ps
 docker compose logs -f api
+
+# WireGuard gateway scripts (Ubuntu only)
+bash deploy/wireguard/tests/run-tests.sh
 ```
+
+## Milestone 2: Basic WireGuard gateway
+
+Ubuntu gateway installation and peer-management scripts are under
+[`deploy/wireguard/`](/Users/prasoonjha/Downloads/openvpn-community/deploy/wireguard).
+These scripts implement an IPv4-only, local-administrator gateway scaffold. They do not
+use the public HTTP API and do not add real VPN support to the dashboard.
+
+See [WireGuard gateway operations](/Users/prasoonjha/Downloads/openvpn-community/docs/WIREGUARD.md)
+for installation, client configuration, macOS/mobile import, firewall, rollback, and
+end-to-end testing instructions.
 
 ## Next milestones
 
